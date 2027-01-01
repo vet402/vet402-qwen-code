@@ -1,0 +1,3 @@
+#!/bin/sh
+# e2e only: stands in for tempo, mppx and agentcash. It pays nothing; it adds one line per call.
+echo "$(basename "$0") $*" >> "$VET402_E2E_PAID"

@@ -1,0 +1,4 @@
+#!/bin/sh
+# e2e only: `npx -y agentcash ...` runs the stand-in next to this file.
+[ "$1" = "-y" ] && shift
+name=$1; shift; exec "$(dirname "$0")/$name" "$@"

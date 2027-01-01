@@ -1,0 +1,32 @@
+{
+  "name": "vet402-qwen-code",
+  "version": "0.1.0",
+  "description": "Check vet402 public purchase records before Qwen Code pays x402 or MPP URLs",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vet402/vet402-qwen-code.git"
+  },
+  "homepage": "https://vet402.com",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "files": [
+    "README.md",
+    "hooks",
+    "mcp",
+    "vendor",
+    "api_allowlist.ts",
+    "client.ts",
+    "config.ts",
+    "policy.ts",
+    "project_env.ts",
+    "qwen-extension.json",
+    "CORE_VERSION",
+    "SOURCES.md"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.ts"
+  }
+}

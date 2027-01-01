@@ -1,0 +1,15 @@
+{
+  "name": "vet402",
+  "version": "0.1.0",
+  "description": "Look up vet402 public purchase records before Qwen Code pays an x402 or MPP URL",
+  "license": "MIT",
+  "keywords": ["x402", "payments", "usdc", "mcp", "agents"],
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": {
+    "vet402": {
+      "command": "node",
+      "args": ["--experimental-strip-types", "mcp/server.mjs"],
+      "cwd": "${CLAUDE_PLUGIN_ROOT}"
+    }
+  }
+}
