@@ -100,4 +100,10 @@ The seller URL without userinfo, query, or fragment, and the HTTP method. `vet40
 qwen extensions uninstall vet402
 ```
 
+## Changes (0.1.1)
+
+- `vet402_find_sellers` now returns sellers from the last 90 days when none match in the last 30. Before, it answered that nothing matched.
+- Search results now include the date of the last delivery, and a note when that is more than 30 days ago or when words from your query were not found.
+- Payment checks are unchanged. Bundled `@vet402/guard-core` is updated (see `CORE_VERSION`).
+
 MIT license. Includes `@vet402/guard-core` in `vendor/guard-core` (see `CORE_VERSION`). Tested with `@qwen-code/qwen-code` 0.35.1 and 0.36.0.

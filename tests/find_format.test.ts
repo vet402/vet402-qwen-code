@@ -36,6 +36,44 @@ describe("formatFindPayload notes for the agent", () => {
     assert.match(notes.join(" "), /top seller's description/)
   })
 
+  it("uses the top seller date when a later row is newer", () => {
+    const seller = {
+      method: "GET",
+      price_usd: null,
+      network: null,
+      paid_attempts_30d: null,
+      last_paid_test_at: null,
+      record_url: null,
+      seller_description: "",
+    }
+    const result = {
+      query: "pools trend",
+      none: false,
+      unavailable: false,
+      window_days: 90,
+      words_not_used: [],
+      sellers: [
+        {
+          ...seller,
+          url: "https://seller.example/a",
+          delivered_30d: 0,
+          delivered_90d: 1,
+          last_delivered_at: "2026-10-28T00:00:00Z",
+        },
+        {
+          ...seller,
+          url: "https://seller.example/b",
+          delivered_30d: 0,
+          delivered_90d: 2,
+          last_delivered_at: "2026-11-30T00:00:00Z",
+        },
+      ],
+    }
+    const notes = findNotes(result as never)
+    assert.match(notes.join(" "), /The top seller's last delivery was 2026-10-28T00:00:00Z/)
+    assert.doesNotMatch(notes.join(" "), /2026-11-30/)
+  })
+
   it("omits notes for a normal 30-day hit", () => {
     const result = {
       query: "weather",

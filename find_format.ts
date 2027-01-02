@@ -10,7 +10,7 @@ export function findNotes(result: FindSellersResult): string[] {
       const date = top.last_delivered_at;
       if (date) {
         notes.push(
-          `No paid purchase delivered in the last 30 days. Last delivery was ${date} (within the last 90 days).`,
+          `No paid purchase delivered in the last 30 days. The top seller's last delivery was ${date} (within the last 90 days).`,
         );
       } else {
         notes.push("No paid purchase delivered in the last 30 days. These sellers are from the last 90 days.");
