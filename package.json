@@ -1,6 +1,6 @@
 {
   "name": "vet402-qwen-code",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check vet402 public purchase records before Qwen Code pays x402 or MPP URLs",
   "type": "module",
   "license": "MIT",
@@ -19,6 +19,7 @@
     "vendor",
     "api_allowlist.ts",
     "client.ts",
+    "find_format.ts",
     "config.ts",
     "policy.ts",
     "project_env.ts",

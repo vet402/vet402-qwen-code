@@ -172,7 +172,7 @@ describe("wire privacy", () => {
         TOOL,
         { url: "https://user:pass@seller.example/pay?q=secret#frag", method: "GET" },
       )
-      assert.ok(mock.seen.some((s) => s.agent === "vet402-qwen-code/0.1.0"))
+      assert.ok(mock.seen.some((s) => s.agent === "vet402-qwen-code/0.1.1"))
     } finally {
       await mock.close()
     }

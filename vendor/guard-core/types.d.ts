@@ -20,8 +20,10 @@ export type FoundSeller = {
     price_usd: number | null;
     network: string | null;
     delivered_30d: number;
+    delivered_90d: number | null;
     paid_attempts_30d: number | null;
     last_paid_test_at: string | null;
+    last_delivered_at: string | null;
     record_url: string | null;
     seller_description: string;
 };
@@ -32,6 +34,8 @@ export type FindSellersResult = {
     none: boolean;
     /** True when the lookup failed (timeout, HTTP error, bad JSON). */
     unavailable?: boolean;
+    window_days?: number;
+    words_not_used?: string[];
 };
 export type PaymentExtract = {
     cli: string;

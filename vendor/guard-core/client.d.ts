@@ -7,5 +7,5 @@ export declare function resetClientForTests(): void;
 export declare function clearCache(): void;
 /** Look up vet402's payer recommendation for one bare URL and HTTP method (resolve + decision). */
 export declare function check(url: string, method?: string, signal?: AbortSignal): Promise<Vet402Record>;
-/** Sellers vet402 paid and got delivery from in the last 30 days (GET /api/v1/find, free, no key). */
+/** Sellers vet402 paid and delivered (GET /api/v1/find, free, no key). */
 export declare function find(query: string, signal?: AbortSignal): Promise<FindSellersResult>;

@@ -59,7 +59,7 @@ class RejectedStatusError extends Error {
 let cfg = {
     api: "https://vet402.com",
     timeoutMs: 6000,
-    userAgent: "vet402-guard-core/0.1.1",
+    userAgent: "vet402-guard-core/0.1.2",
 };
 const memoryCache = new Map();
 export function configureClient(partial) {
@@ -73,7 +73,7 @@ export function resetClientForTests() {
     cfg = {
         api: "https://vet402.com",
         timeoutMs: 6000,
-        userAgent: "vet402-guard-core/0.1.1",
+        userAgent: "vet402-guard-core/0.1.2",
     };
     memoryCache.clear();
 }
@@ -396,15 +396,67 @@ export async function check(url, method = "GET", signal) {
 }
 const clip = (value, max) => typeof value === "string" ? [...value.replace(/[\p{C}\s]+/gu, " ").trim()].slice(0, max).join("") : "";
 const count = (value) => typeof value === "number" && Number.isFinite(value) ? value : null;
+const DELIVERED_AT = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:Z|\+00:00)$/;
+/** UTC instant only; returns the same string when it is a real calendar date and time. */
+const deliveryAt = (value) => {
+    if (typeof value !== "string")
+        return null;
+    const match = DELIVERED_AT.exec(value);
+    if (!match)
+        return null;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const hour = Number(match[4]);
+    const minute = Number(match[5]);
+    const second = Number(match[6]);
+    const frac = match[7];
+    const ms = frac === undefined ? 0 : Number(frac.slice(0, 3).padEnd(3, "0"));
+    if (hour > 23 || minute > 59 || second > 59 || ms > 999)
+        return null;
+    if (month < 1 || month > 12 || day < 1)
+        return null;
+    const instant = Date.UTC(year, month - 1, day, hour, minute, second, ms);
+    if (new Date(instant).getUTCFullYear() !== year ||
+        new Date(instant).getUTCMonth() !== month - 1 ||
+        new Date(instant).getUTCDate() !== day) {
+        return null;
+    }
+    if (instant > Date.now())
+        return null;
+    return value;
+};
+const parseWindowDays = (value) => {
+    const n = count(value);
+    return n !== null && n > 0 ? n : 30;
+};
+const wordsNotUsed = (value) => {
+    if (!Array.isArray(value))
+        return [];
+    const out = [];
+    for (const item of value) {
+        if (typeof item !== "string")
+            continue;
+        const word = [...item.replace(/[\p{C}]/gu, "")].slice(0, 60).join("");
+        out.push(word);
+        if (out.length >= 10)
+            break;
+    }
+    return out;
+};
 /** One row of /api/v1/find, reduced to what a payer needs. The description is the seller's own text. */
-function foundSeller(row) {
+function foundSeller(row, windowDays) {
     if (typeof row !== "object" || row === null || Array.isArray(row))
         return null;
     const r = row;
     // A shortened URL would be another endpoint, so an odd or very long one is left out.
     const url = typeof r.url === "string" ? r.url : "";
-    const delivered = count(r.delivered_30d);
-    if (!/^https?:\/\/[^\s\p{C}]+$/iu.test(url) || url.length > 2000 || !delivered || delivered < 0)
+    const delivered30 = count(r.delivered_30d);
+    const delivered90 = count(r.delivered_90d);
+    if (delivered30 === null || delivered30 < 0)
+        return null;
+    const keep = delivered30 >= 1 || (windowDays > 30 && delivered90 !== null && delivered90 >= 1);
+    if (!/^https?:\/\/[^\s\p{C}]+$/iu.test(url) || url.length > 2000 || !keep)
         return null;
     const callWith = r.call_with;
     const method = typeof callWith?.method === "string" ? normalizeMethod(callWith.method) : null;
@@ -413,14 +465,16 @@ function foundSeller(row) {
         method,
         price_usd: count(r.price_usd),
         network: plainName(r.network) || null,
-        delivered_30d: delivered,
+        delivered_30d: delivered30,
+        delivered_90d: delivered90,
         paid_attempts_30d: count(r.paid_attempts_30d),
         last_paid_test_at: plainName(r.last_paid_test_at) || null,
+        last_delivered_at: deliveryAt(r.last_delivered_at),
         record_url: typeof r.record_url === "string" && RECORD_URL.test(r.record_url) ? r.record_url : null,
         seller_description: clip(r.seller_description, 160),
     };
 }
-/** Sellers vet402 paid and got delivery from in the last 30 days (GET /api/v1/find, free, no key). */
+/** Sellers vet402 paid and delivered (GET /api/v1/find, free, no key). */
 export async function find(query, signal) {
     const q = query.trim();
     if (!q) {
@@ -431,8 +485,19 @@ export async function find(query, signal) {
         if (!Array.isArray(body.alternatives)) {
             return { query: q, sellers: [], none: false, unavailable: true };
         }
-        const sellers = body.alternatives.slice(0, MAX_FOUND).map(foundSeller).filter((r) => r !== null);
-        return { query: q, sellers, none: sellers.length === 0, unavailable: false };
+        const windowDays = parseWindowDays(body.window_days);
+        const sellers = body.alternatives
+            .slice(0, MAX_FOUND)
+            .map((row) => foundSeller(row, windowDays))
+            .filter((r) => r !== null);
+        return {
+            query: q,
+            sellers,
+            none: sellers.length === 0,
+            unavailable: false,
+            window_days: windowDays,
+            words_not_used: wordsNotUsed(body.words_not_used),
+        };
     }
     catch {
         return { query: q, sellers: [], none: false, unavailable: true };

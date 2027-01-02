@@ -50,7 +50,6 @@ qwen
 | `VET402_QWEN_GUARD_TOOLS` | Extra MCP payment tools, space-separated, for example `mcp__shop__buy mcp__wallet__*` |
 | `VET402_QWEN_API` | Stand-in base URL for tests only (`https://vet402.com`, or `http://127.0.0.1` / `http://localhost`) |
 
-
 ## What is checked
 
 - Shell tools `run_shell_command` and long-running `monitor`, with `tempo request`, `mppx`, `agentcash`, `x402-proxy`, or similar, including `npx`, `sh -c`, `&&`, and several lines in one command.
@@ -89,11 +88,11 @@ I have not tested `qwen serve` or the gateway.
 The extension also adds an MCP server named `vet402`:
 
 - `vet402_check`: record for one URL and method.
-- `vet402_find_sellers`: sellers vet402 paid and got delivery from, for words like `weather`.
+- `vet402_find_sellers`: sellers vet402 paid in the last 30 days (or up to 90 days when none match in 30), for words like `weather`.
 
 ## Data sent to vet402
 
-The seller URL without userinfo, query, or fragment, and the HTTP method. `vet402_find_sellers` sends search words. User-Agent is `vet402-qwen-code/0.1.0`. This extension holds no wallet.
+The seller URL without userinfo, query, or fragment, and the HTTP method. `vet402_find_sellers` sends search words. User-Agent is `vet402-qwen-code/0.1.1`. This extension holds no wallet.
 
 ## Remove
 

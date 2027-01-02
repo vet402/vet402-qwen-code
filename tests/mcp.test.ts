@@ -131,4 +131,41 @@ describe("mcp tools", () => {
       await server.close()
     }
   })
+
+  it("vet402_find_sellers keeps 90-day sellers with notes", async () => {
+    const server = await startMock((p) =>
+      p.startsWith("/api/v1/find")
+        ? {
+            kind: "json",
+            status: 200,
+            body: {
+              window_days: 90,
+              words_not_used: ["liquidity"],
+              alternatives: [
+                {
+                  url: "https://api.example/pools",
+                  delivered_30d: 0,
+                  delivered_90d: 2,
+                  last_delivered_at: "2026-12-26T16:31:57.845Z",
+                  call_with: { method: "GET" },
+                },
+              ],
+            },
+          }
+        : resource("GET"),
+    )
+    try {
+      const text = await mcpCall(
+        "vet402_find_sellers",
+        { query: "trending liquidity pools" },
+        { VET402_QWEN_API: server.baseUrl },
+      )
+      const json = JSON.parse(text)
+      const body = JSON.stringify(json)
+      assert.match(body, /No paid purchase delivered in the last 30 days/)
+      assert.match(body, /2026-12-26T16:31:57.845Z/)
+    } finally {
+      await server.close()
+    }
+  })
 })
